@@ -1,0 +1,30 @@
+name: Sync Super15 draw
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch draw
+        run: python3 scripts/fetch_draw.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "totolab-bot"
+          git config user.email "totolab-bot@users.noreply.github.com"
+          git add data.json
+          if git diff --staged --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Auto-sync Super15 data $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
